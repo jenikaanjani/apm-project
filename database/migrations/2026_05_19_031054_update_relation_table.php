@@ -19,7 +19,7 @@ return new class extends Migration
 
         //Relasi Tanggapan Ke pengaduan dan Users
         schema::table('tanggapan', function(Blueprint $table){
-            $table->foreign('users_id')->references('id')->on('users')->onUpdateCascade()->onDeleteCascade();
+            $table->foreign('user_id')->references('id')->on('users')->onUpdateCascade()->onDeleteCascade();
             $table->foreign('pengaduan_id')->references('id')->on('pengaduan')->onUpdateCascade()->onDeleteCascade();
         });
     }
