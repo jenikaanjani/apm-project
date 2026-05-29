@@ -15,32 +15,38 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+     * @var array
      */
     protected $fillable = [
         'name', 'email', 'password', 'nik', 'jeniskelamin', 'alamat', 'role', 'notelepon'
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * The attributes that should be hidden for arrays.
      *
-     * @var list<string>
+     * @var array
      */
     protected $hidden = [
-        'password',
-        'remember_token',
+        'password', 'remember_token',
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * The attributes that should be cast to native types.
      *
-     * @return array<string, string>
+     * var array
      */
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
         ];
+
+    // Relasi ke tabel pengaduan
+    public function pengaduan()
+    {
+        return $this->hasMany('pengaduan', 'masyarakat_id', 'id');
+    }
+    //Relasi ke tabel Tanggapan
+    public function tanggapan()
+    {
+        return $this->hasMany('tanggapan', 'users_id', 'id');
     }
 }
