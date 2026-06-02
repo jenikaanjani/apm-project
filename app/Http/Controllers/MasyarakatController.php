@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class MasyarakatController extends Controller
@@ -13,6 +14,7 @@ class MasyarakatController extends Controller
             'header' => 'Masyarakat',
             'breadcrumb1' => 'Masyarakat',
             'breadcrumb2' => 'Index',
+            'dataMasyarakat'    => User::where('role', 'Masyarakat')->get()
         ]);
     }
 
@@ -37,7 +39,27 @@ class MasyarakatController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'textNik'       =>  'required|unique:users,nik',
+            'textNama'      =>  'required',
+            'selectJenisKelamin'    => 'required',
+            'textNoTelepon' =>  'required',
+            'textAlamat'    =>  'required',
+            'textEmail'     =>  'required|unique:users,email',
+            'textPassword'  =>  'required'
+        ]);
+        $dataSimpanMasyarakat = [
+            'nik'       => $request ->textNik,
+            'name'      => $request ->textNama,
+            'jeniskelamin'  => $request ->selectJenisKelamin,
+            'notelepon' => $request ->textNoTelepon,
+            'alamat'    => $request ->textAlamat,
+            'email'     => $request ->textEmail,
+            'password'  => bcrypt($request->textPassword),
+            'role'      => 'Masyarakat'
+        ];
+        User::create($dataSimpanMasyarakat);
+        return redirect('/masyarakat');
     }
 
     /**
@@ -45,7 +67,13 @@ class MasyarakatController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return view('pages.admin.masyarakat.detail', [
+            'title' => 'APM | Detail Masyarakat',
+            'header' => 'Detail Masyarakat',
+            'breadcrumb1' => 'Masyarakat',
+            'breadcrumb2' => 'Detail',
+            'dataMasyarakat' => User::findOrFail($id)
+        ]);
     }
 
     /**
@@ -58,6 +86,7 @@ class MasyarakatController extends Controller
             'header' => 'Masyarakat',
             'breadcrumb1' => 'Masyarakat',
             'breadcrumb2' => 'Edit',
+            'dataMasyarakat'    => User::where('id', $id)->first()
         ]);
     }
 
@@ -65,10 +94,33 @@ class MasyarakatController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
-    {
-        //
+{
+    $request->validate([
+        'textNik'       =>  'required|unique:users,nik,' . $id,
+        'textNama'      =>  'required',
+        'selectJenisKelamin' => 'required',
+        'textNoTelepon' =>  'required',
+        'textAlamat'    =>  'required',
+        'textEmail'     =>  'required|unique:users,email,' . $id,
+    ]);
+
+    $dataSimpanMasyarakat = [
+        'nik'           => $request->textNik,
+        'name'          => $request->textNama,
+        'jeniskelamin'  => $request->selectJenisKelamin,
+        'notelepon'     => $request->textNoTelepon,
+        'alamat'        => $request->textAlamat,
+        'email'         => $request->textEmail,
+        'role'          => 'Masyarakat'
+    ];
+
+    if ($request->filled('textPassword')) {
+        $dataSimpanMasyarakat['password'] = bcrypt($request->textPassword);
     }
 
+    User::where('id', $id)->update($dataSimpanMasyarakat);
+    return redirect('/masyarakat');
+}
     /**
      * Remove the specified resource from storage.
      */
